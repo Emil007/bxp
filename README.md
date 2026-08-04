@@ -7,20 +7,29 @@ Full Disclosure: shit is completly vibe-coded, i'm ashamed, surpised and happy a
 ### 🚀 **Use the Tool:** [https://emil007.github.io/bxp/](https://emil007.github.io/bxp/)
 
 ## Features
-* **Complete Database:** Includes all Balls and Passives (including the **Regal Update**).
-* **Smart Evolution Tracker:** Automatically calculates available evolutions based on your inventory.
-* **Inventory Management:** Drag & drop interface to replicate your current in-game run.
+* **Complete Database:** Every ball and every passive in the game, synced with the wiki through the **Shadow Update** — including the Time ball, all 10 new ball evolutions, and the new passives (Sword Breaker, Arrow of Fate, Argent Stopwatch, Full Metal Rapier).
+* **Smart Evolution Tracker:** Automatically calculates available evolutions based on your inventory, including multi-step chains (it picks the recipe variant closest to completion).
+* **Conflict Warnings:** If two targeted evolutions compete for the same ingredient, the helper tells you which item is double-booked.
+* **Inventory Management:** Drag & drop interface to replicate your current in-game run, with undo *and* redo.
 * **Target Planning:** Click on any item to "target" it and see exactly which ingredients you are missing.
+* **Share Builds:** One click copies a link that opens the helper with your exact inventory and targets — share your build plans with friends.
+* **Game Info Panel:** Characters (with one-click starting-ball add) and all battle-relevant buildings & trophies, with unlock locations.
+* **Rich Tooltips:** Status-effect tags, unlock conditions, starter characters, and "builds into" previews. On mobile, toggle ℹ️ info mode and tap any item to read about it.
+* **Installable & Offline:** Works as a PWA — add it to your phone's home screen and use it as a second screen while playing, even offline.
 * **Various Surprises:** Stuff I built in but forgot to list.
 
 ---
 
-## Legal / Disclaimer
+## Credits & Sources
 
-This tool is a fan project and is not affiliated with the developers of Ball x Pit.
+* **Game:** BALL x PIT is created by **Kenny Sun** and published by **Devolver Digital**. All game content, names, and artwork belong to them.
+* **Data & images:** Item descriptions, recipes, and icons are sourced from the community-maintained [BALL x PIT Wiki](https://ballxpit.wiki.gg) (ballxpit.wiki.gg) — huge thanks to its editors for keeping the data current.
+* This tool is an unofficial fan project. It is not affiliated with or endorsed by Kenny Sun, Devolver Digital, or wiki.gg.
+
+## Legal / Disclaimer
 
 **Code License:**
 The source code (HTML, CSS, JS) of this project is licensed under the **MIT License**. You are free to use, modify, and distribute the code as you wish.
 
 **Assets:**
-The images and game icons used in this tool are the intellectual property of the game developers / publishers of "Ball x Pit". They are used here for informational purposes only (Fair Use). I do not claim ownership of these assets.
+The images and game icons used in this tool are the intellectual property of the developers/publishers of BALL x PIT. They are used here for informational, non-commercial purposes only (fan content / fair use). No ownership of these assets is claimed. If you are a rights holder and want something removed, open an issue and it will be taken down.
