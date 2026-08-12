@@ -74,14 +74,15 @@
         .btn-undo { background: #1a1a20; color: #aaa; border: 1px solid #334; }
         .btn-undo:disabled { opacity: 0.3; cursor: default; transform: none; }
         
-        .btn-slot { background: #1a1a20; color: #777; border: 1px solid #334; min-width: 30px; display: flex; justify-content: center; }
-        .btn-slot.active { background: #0a2a0a; color: #afa; border-color: var(--accent-green); }
+        .btn-slot { background: #1a1a20; color: #777; border: 1px solid #334; min-width: 26px; padding: 4px 6px; display: flex; justify-content: center; }
+        .btn-slot:disabled { opacity: 0.25; cursor: default; transform: none; }
+        .inv-count { font-size: 0.8rem; color: #aaa; font-weight: bold; min-width: 16px; text-align: center; }
 
         /* --- MAIN LAYOUT --- */
         .main-container { display: flex; height: calc(100vh - 50px); overflow: hidden; }
         
         .col-select { flex: 0 0 280px; background: var(--bg-panel); border-right: 2px solid var(--border-main); display: flex; flex-direction: column; }
-        .col-inv { flex: 0 0 140px; background: #0c0c0e; border-right: 2px solid var(--border-main); padding: 15px 5px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .col-inv { flex: 0 0 140px; background: #0c0c0e; border-right: 2px solid var(--border-main); padding: 15px 5px; display: flex; flex-direction: column; align-items: center; gap: 20px; overflow-y: auto; }
         .col-results { flex: 1; display: flex; flex-direction: column; background: #08080a; overflow: hidden; position: relative; }
 
         /* --- LEFT SIDE --- */
@@ -288,7 +289,7 @@
             }
             .inv-group { width: 100%; } 
             
-            .slot-row-mobile { display: flex; justify-content: center; gap: 12px; width: 100%; }
+            .slot-row-mobile { display: flex; justify-content: center; gap: 12px; width: 100%; flex-wrap: wrap; }
             .slot { width: 16vw; height: 16vw; max-width: 60px; max-height: 60px; } 
             .slot.filled .slot-remove { display: flex; opacity: 0.8; font-size: 1.2rem; top: -8px; right: -8px; left: auto; bottom: auto; background: #500; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #f55; }
 
@@ -409,10 +410,13 @@
                             <div class="char-name">{{ c.name }}</div>
                             <div class="char-ability">{{ c.ability }}</div>
                             <div class="char-unlock">🔒 {{ c.unlock }}</div>
-                            <div class="char-ball" @click="addItem('ball', c.ball); showChars = false" title="Add starting ball to inventory">
+                            <div v-if="c.ball" class="char-ball" @click="addItem('ball', c.ball); showChars = false" title="Add starting ball to inventory">
                                 <img :src="'images/' + findItem(c.ball).img">
                                 <span>{{ findItem(c.ball).name || c.ball }}</span>
                                 <span class="char-ball-add">+ ADD</span>
+                            </div>
+                            <div v-else class="char-ball" style="cursor:default; opacity:0.6;">
+                                <span>No starting ball</span>
                             </div>
                         </div>
                     </div>
@@ -515,9 +519,9 @@
             <div class="inv-group">
                 <div class="inv-header">
                     <div class="inv-label">Weapons</div>
-                    <button class="btn-slot" :class="{active: maxSlotsW === 5}" @click="toggleSlotW">
-                        {{ maxSlotsW === 5 ? '🔓' : '🔒' }}
-                    </button>
+                    <button class="btn-slot" :disabled="maxSlotsW <= 1" @click="bumpSlots('ball', -1)">−</button>
+                    <span class="inv-count">{{ maxSlotsW }}</span>
+                    <button class="btn-slot" :disabled="maxSlotsW >= 10" @click="bumpSlots('ball', 1)">+</button>
                 </div>
                 <div class="slot-row-mobile">
                     <div v-for="(slot, index) in myWeapons" :key="'w'+index"
@@ -554,9 +558,9 @@
             <div class="inv-group">
                 <div class="inv-header">
                     <div class="inv-label">Passives</div>
-                    <button class="btn-slot" :class="{active: maxSlotsP === 5}" @click="toggleSlotP">
-                         {{ maxSlotsP === 5 ? '🔓' : '🔒' }}
-                    </button>
+                    <button class="btn-slot" :disabled="maxSlotsP <= 0" @click="bumpSlots('passive', -1)">−</button>
+                    <span class="inv-count">{{ maxSlotsP }}</span>
+                    <button class="btn-slot" :disabled="maxSlotsP >= 8" @click="bumpSlots('passive', 1)">+</button>
                 </div>
                 <div class="slot-row-mobile">
                     <div v-for="(slot, index) in myPassives" :key="'p'+index"
@@ -708,6 +712,7 @@
         { id: 'Dark', img: 'Dark.png', chars: ['The Shade'], unlock: 'Clear The BONExYARD', desc: "Deals 3.0x damage but destroys itself after hitting an enemy. Has a 3 second cooldown before it can be shot again." },
         { id: 'Earthquake', img: 'Earthquake.png', fx: ['AOE'], chars: ['The Makeshift Sisyphus', 'The Tunneller'], desc: "Deals 5-13 damage to nearby units in a 3x3 tile square." },
         { id: 'Egg Sac', img: 'Egg_Sac.png', fx: ['Baby Balls'], chars: ['The Flagellant'], desc: "Explodes into 2-4 baby balls on hitting an enemy. Has a 3 second cooldown before it can be shot again." },
+        { id: 'Flesh', img: 'Flesh.png', unlock: 'Clear The GORYxGRASSLANDS', desc: "Speed increases by 25% per bounce." },
         { id: 'Freeze', img: 'Freeze.png', fx: ['Freeze'], chars: ['The Repentant'], desc: "Has a 4% chance to freeze enemies for 5.0 seconds. Frozen enemies receive 25% more damage." },
         { id: 'Ghost', img: 'Ghost.png', chars: ['The Empty Nester'], desc: "Passes through enemies." },
         { id: 'Iron', img: 'Iron.png', chars: ['The Shieldbearer', 'The Tactician'], desc: "Deals double damage but moves 40% slower." },
@@ -723,6 +728,7 @@
     ];
 
     const evoBalls = [
+        { id: 'Armageddon', img: 'Armageddon.png', fx: [], desc: "Creates a meteor shower upon hitting an enemy. The meteor shower lasts for 5 seconds and deals 30-50 damage per second to enemies within a 3 tile radius.", req: [['Inferno', 'Storm']] },
         { id: 'Assassin', img: 'Assassin.png', fx: [], desc: "Passes through the front of enemies, but not the back. Backstabs deal 30% bonus damage.", req: [['Iron', 'Ghost'], ['Iron', 'Dark']] },
         { id: 'Banished Flame', img: 'Banished_Flame.png', fx: ['Darkflame'], desc: "Adds 1 stack of darkflame on hit for 2 seconds (max 6 stacks). Darkflame deals 1-30 damage per stack per second. When it goes out, it deals 1-100 to the enemy.", req: [['Dark', 'Burn']] },
         { id: 'Banshee', img: 'Banshee.png', fx: ['Curse'], desc: "Curses all enemies on the field when launched. Cursed enemies are dealt 150-300 after being hit 6 times.", req: [['Phantom', 'Wraith']] },
@@ -732,15 +738,18 @@
         { id: 'Bomb', img: 'Bomb.png', fx: [], desc: "Explodes when hitting an enemy, dealing 150-300 damage to nearby enemies. Has a 3 second cooldown.", req: [['Burn', 'Iron']] },
         { id: 'Brimstone', img: 'Brimstone.png', fx: ['Burn', 'Poison'], desc: "Applies 1 stack of burn and poison every second to all enemies within a 2 tile radius (max 4 stacks).", req: [['Stone', 'Burn'], ['Poison', 'Burn']] },
         { id: 'Catapult', img: 'Catapult.png', fx: ['Baby Balls'], desc: "Launches 3-5 stone baby balls every 1.5 seconds, which are destroyed after hitting anything.", req: [['Stone', 'Egg Sac']] },
+        { id: 'Drill', img: 'Drill.png', fx: [], desc: "Pierces enemies and deals 50% bonus damage until reaching the back of the field.", req: [['Earthquake', 'Iron']] },
+        { id: 'Elemental', img: 'Elemental.png', fx: ['Burn', 'Slow', 'Freeze'], desc: "Applies a random status effect (burn, slow, or freeze) to nearby enemies on hit.", req: [['Earthquake', 'Burn', 'Freeze', 'Wind']] },
         { id: 'Erosion', img: 'Erosion.png', fx: [], desc: "Passes through enemies. Deals 3% of enemy's current health as bonus damage on hit.", req: [['Time', 'Wind']] },
         { id: 'Fireworks', img: 'Fireworks.png', fx: ['Burn'], desc: "Explodes into 3-6 fireworks. Fireworks target random enemies, dealing 20-30 damage and applying 1 stack of burn.", req: [['Burn', 'Egg Sac']] },
         { id: 'Flash', img: 'Flash.png', fx: ['Blind'], desc: "Damages all enemies on screen for 1-3 damage after hitting an enemy and blinds them for 2 seconds.", req: [['Lightning', 'Light']] },
+        { id: 'Flesh Mound', img: 'Flesh_Mound.png', fx: ['Fleshy Baby Balls'], desc: "Emits a fleshy baby ball in a random direction every 1.0 seconds.", req: [['Brood Mother', 'Flesh']] },
         { id: 'Flicker', img: 'Flicker.png', fx: [], desc: "Deals 1-7 damage to every enemy on screen every 1.4 seconds.", req: [['Light', 'Dark']] },
         { id: 'Freeze Ray', img: 'Freeze_Ray.png', fx: ['Freeze'], desc: "Emits a freeze ray when hitting an enemy, dealing 20-50 to all enemies in its path, with a 10% chance of freezing them for 10.0 seconds.", req: [['Freeze', 'Laser (H)'], ['Freeze', 'Laser (V)']] },
         { id: 'Frozen Flame', img: 'Frozen_Flame.png', fx: ['Frostburn'], desc: "Adds 1 stack of frostburn on hit for 20 seconds (max 4 stacks). Frostburnt units are dealt 8-12 damage per stack per second and receive 25% more damage from other sources.", req: [['Burn', 'Freeze']] },
         { id: 'Glacier', img: 'Glacier.png', fx: ['Freeze'], desc: "Releases glacial spikes over time that deal 15-30 to enemies that touch them and freeze them for 2.0 seconds.", req: [['Freeze', 'Earthquake'], ['Freeze', 'Stone']] },
         { id: 'Heart Swallower', img: 'Heart_Swallower.png', fx: ['Lifesteal', 'Attack Down'], desc: "Saps enemies on hit, with a 40% chance of stealing 1 health and reducing their attack damage by 20%.", req: [['Bleed', 'Ghost']] },
-        { id: 'Hemorrhage', img: 'Hemorrhage.png', fx: ['Bleed'], desc: "Inflicts 3 stacks of bleed. When hitting an enemy with 12+ stacks of bleed, consumes all stacks to deal 20% of their current health.", req: [['Bleed', 'Iron']] },
+        { id: 'Hemorrhage', img: 'Hemorrhage.png', fx: ['Bleed'], desc: "Inflicts 3 stacks of bleed. When hitting an enemy with 12+ stacks of bleed, consumes all stacks to deal 20% of their current health.", req: [['Bleed', 'Iron'], ['Bleed', 'Flesh']] },
         { id: 'Holy Laser', img: 'Holy_Laser.png', fx: [], desc: "Deals 24-36 damage to all enemies in the same row and column.", req: [['Laser (H)', 'Laser (V)']] },
         { id: 'Incubus', img: 'Incubus.png', fx: ['Charm', 'Curse'], desc: "Each hit has a 4% chance of charming the enemy for 9 seconds. Charmed enemies curse nearby enemies (100-200 dmg after 5 hits).", req: [['Charm', 'Dark']] },
         { id: 'Inferno', img: 'Inferno.png', fx: ['Burn'], desc: "Applies 1 stack of burn every second to all enemies within a 2 tile radius. Burn lasts 6 seconds, dealing 3-7 damage per stack per second.", req: [['Burn', 'Wind'], ['Burn', 'Time']] },
@@ -748,16 +757,20 @@
         { id: 'Laser Beam', img: 'Laser_Beam.png', fx: ['Blind'], desc: "Emits a laser beam on hit that deals 30-42 damage and blinds enemies for 8 seconds.", req: [['Light', 'Laser (H)'], ['Light', 'Laser (V)']] },
         { id: 'Laser Cutter', img: 'Laser_Cutter.png', fx: [], desc: "Constantly emits a laser in front of it, which deals 100-150 damage per second.", req: [['Laser (H)', 'Steel'], ['Laser (V)', 'Steel']] },
         { id: 'Leech', img: 'Leech.png', fx: ['Leech', 'Bleed'], desc: "Attaches up to 1 leech onto enemies it hits, which adds 2 stacks of bleed per second (max 24 stacks).", req: [['Brood Mother', 'Bleed']] },
+        { id: 'Lightning Bug', img: 'Lightning_Bug.png', fx: ['Lightning Bugs'], desc: "Spawns a lightning bug each time it hits an enemy. Lightning bugs attack a random enemy, dealing 1-80 damage to up to 3 nearby enemies.", req: [['Brood Mother', 'Lightning']] },
         { id: 'Lightning Rod', img: 'Lightning_Rod.png', fx: ['Lightning Rod'], desc: "Plants a lightning rod into enemies it hits. These enemies are struck by lightning every 3.0 seconds, dealing 1-30 damage to up to 8 nearby enemies.", req: [['Lightning', 'Iron']] },
         { id: 'Lovestruck', img: 'Lovestruck.png', fx: ['Lovestruck'], desc: "Inflicts lovestruck on hit enemies for 20 seconds. Lovestruck units have a 50% chance of healing you for 5 health when they attack.", req: [['Charm', 'Light'], ['Charm', 'Lightning'], ['Charm', 'Time']] },
         { id: 'Maggot', img: 'Maggot.png', fx: ['Infest', 'Baby Balls'], desc: "Infests enemies on hit with maggots. When they die, they explode into 1-2 baby balls.", req: [['Brood Mother', 'Cell']] },
         { id: 'Magma', img: 'Magma.png', fx: ['Burn'], desc: "Emits lava blobs over time. Enemies who walk into lava blobs are dealt 15-30 damage and gain 1 stack of burn (max 3 stacks).", req: [['Burn', 'Earthquake']] },
         { id: 'Mosquito King', img: 'Mosquito_King.png', fx: ['Mosquitos', 'Lifesteal'], desc: "Spawns a mosquito each time it hits an enemy. Mosquitos attack a random enemy, dealing 80-120 damage. Kills steal 1 health.", req: [['Vampire', 'Brood Mother']] },
+        { id: 'Mosquito Kingdom', img: 'Mosquito_Kingdom.png', fx: ['Mosquitos', 'Lifesteal'], desc: "Spawns 1-2 mosquitos each time it hits an enemy. Mosquitos attack a random enemy, dealing 100-150 damage each. If a mosquito kills an enemy, they steal 2 health.", req: [['Mosquito King', 'Mosquito Swarm']] },
         { id: 'Mosquito Swarm', img: 'Mosquito_Swarm.png', fx: ['Mosquitos', 'Lifesteal'], desc: "Explodes into 3-6 mosquitos. Mosquitos attack random enemies, dealing 80-120 damage each. Kills steal 1 health.", req: [['Vampire', 'Egg Sac']] },
         { id: 'Nosferatu', img: 'Nosferatu.png', fx: ['Vampire Bats'], desc: "Spawns a vampire bat each bounce. Vampire bats fly towards a random enemy, dealing 132-176 damage on hit, turning into a Vampire Lord.", req: [['Vampire Lord', 'Spider Queen', 'Mosquito King']] },
         { id: 'Noxious', img: 'Noxious.png', fx: ['Poison'], desc: "Passes through enemies and applies 3 stacks of poison to nearby enemies within a 2 tile radius.", req: [['Wind', 'Poison'], ['Wind', 'Dark']] },
         { id: 'Nuclear Bomb', img: 'Nuclear_Bomb.png', fx: ['Radiation'], desc: "Explodes when hitting an enemy, dealing 300-500 damage to nearby enemies and applying 1 stack of radiation indefinitely (max 5 stacks, +10% damage taken each).", req: [['Bomb', 'Poison']] },
+        { id: 'Offspring', img: 'Offspring.png', fx: ['Clone'], desc: "Splits into a clone on hit 4 times.", req: [['Cell', 'Flesh']] },
         { id: 'Overgrowth', img: 'Overgrowth.png', fx: ['Overgrowth'], desc: "Applies 1 stack of overgrowth. Upon reaching 3, consumes all stacks and deals 150-200 damage to all enemies in a 3x3 tile square.", req: [['Earthquake', 'Cell']] },
+        { id: 'Petrify', img: 'Petrify.png', fx: ['Petrify'], desc: "Petrifies all enemies within its sightline for 1.5 seconds when first launched, dealing 50-120.", req: [['Stone', 'Flesh']] },
         { id: 'Phantom', img: 'Phantom.png', fx: ['Curse'], desc: "Curses enemies on hit. Cursed enemies are dealt 100-200 damage after being hit 5 times.", req: [['Dark', 'Ghost']] },
         { id: 'Radiation Beam', img: 'Radiation_Beam.png', fx: ['Radiation'], desc: "Emits a radiation beam on hit that deals 24-48 damage and applies 1 stack of radiation (max 5 stacks, +10% damage taken each, 15s).", req: [['Laser (H)', 'Poison'], ['Laser (H)', 'Cell'], ['Laser (V)', 'Poison'], ['Laser (V)', 'Cell']] },
         { id: 'Reaper', img: 'Reaper.png', fx: ['Instant Kill'], desc: "Has a 10% chance to kill enemies on impact, healing you for 5 health.", req: [['Soul Sucker', 'Heart Swallower']] },
@@ -775,13 +788,15 @@
         { id: 'Swamp', img: 'Swamp.png', fx: ['Slow', 'Poison'], desc: "Leaves behind tar blobs. Enemies who walk into them are dealt 15-30, slowed by 50% for 7 seconds and gain 1 stack of poison (max 8 stacks).", req: [['Poison', 'Earthquake']] },
         { id: 'Time Bomb', img: 'Time_Bomb.png', fx: ['Time Snare'], desc: "Throws a time bomb every few seconds, which explodes after a delay, dealing 80-120 damage to nearby enemies.", req: [['Time', 'Bomb']] },
         { id: 'Timestop', img: 'Timestop.png', fx: ['Timestop'], desc: "Freezes everything on the field for 5.0 seconds but destroys itself after hitting an enemy. Has a 30 second cooldown.", req: [['Time', 'Freeze']] },
+        { id: 'Tumor', img: 'Tumor.png', fx: ['Tumor'], desc: "Applies tumor on hit. Enemies with a tumor die after 40 seconds (except for bosses).", req: [['Radiation Beam', 'Flesh']] },
         { id: 'Vampire Lord', img: 'Vampire_Lord.png', fx: ['Bleed', 'Heal'], desc: "Each hit inflicts 3 stacks of bleed. Heals 1 health and consumes all stacks when hitting an enemy with at least 10 stacks of bleed.", req: [['Vampire', 'Bleed'], ['Vampire', 'Dark']] },
         { id: 'Venom', img: 'Venom.png', fx: ['Venom', 'Slow'], desc: "Applies 1 stack of venom on hit (max 8 stacks). Each stack deals 3-6 damage per second and slows down enemies.", req: [['Poison', 'Freeze']] },
         { id: 'Virus', img: 'Virus.png', fx: ['Disease'], desc: "Applies 1 stack of disease (max 8 stacks, 3-6 dmg/sec each). Diseased units have a 15% chance of passing a stack to nearby enemies each second.", req: [['Poison', 'Ghost'], ['Poison', 'Cell']] },
         { id: 'Voluptuous Egg Sac', img: 'Voluptuous_Egg_Sac.png', fx: ['Baby Balls'], desc: "Explodes into 2-3 egg sacs on hitting an enemy. Has a 3 second cooldown.", req: [['Egg Sac', 'Cell']] },
         { id: 'Warp', img: 'Warp.png', fx: [], desc: "After each hit, warps to a random spot on the field and speeds up by 5%.", req: [['Time', 'Light']] },
         { id: 'Wraith', img: 'Wraith.png', fx: ['Freeze'], desc: "Freezes any enemy it passes through for 0.8 seconds.", req: [['Freeze', 'Ghost']] },
-        { id: 'X Ray', img: 'X_Ray.png', fx: ['Radiation'], desc: "Emits an X-shaped laser on hit, which deals 50-75 damage and applies 1 stack of radiation (max 5 stacks, +10% damage taken each).", req: [['Holy Laser', 'Laser Beam']] }
+        { id: 'X Ray', img: 'X_Ray.png', fx: ['Radiation'], desc: "Emits an X-shaped laser on hit, which deals 50-75 damage and applies 1 stack of radiation (max 5 stacks, +10% damage taken each).", req: [['Holy Laser', 'Laser Beam']] },
+        { id: 'Zombie', img: 'Zombie.png', fx: ['Zombie Infection', 'Zombie Spawn'], desc: "Infects enemies on hit, giving them a 40% chance to turn into a friendly zombie on death.", req: [['Vampire', 'Flesh']] }
     ];
 
     // Complete passive roster from the wiki. Evolution ingredients come first
@@ -813,11 +828,18 @@
         { id: 'Hand Mirror', img: 'Hand_Mirror.png', unlock: 'Clear The GORYxGRASSLANDS', desc: "Projectiles have a 50% chance to reflect upon hitting you, dealing 20-40 damage if they hit an enemy." },
         { id: 'Iron Onesie', img: 'Iron_Onesie.png', desc: "Balls deal 0.5% more damage for each baby ball on the field." },
         { id: 'Sword Breaker', img: 'Sword_Breaker.png', unlock: 'Unlock condition unknown (Shadow Update)', desc: "Balls deal 40% less damage, but gain 1% damage for each enemy on the field." },
+        { id: 'Platinum Dumbbell', name: 'Dumbbell', full: 'Platinum Dumbbell', img: 'Platinum_Dumbbell.png', unlock: 'Unlock condition unknown (Naturalist Update)', desc: "Balls deal 12% bonus damage until they hit the back of the field." },
+        { id: 'Upturned Hatchet', img: 'Upturned_Hatchet.png', desc: "Balls deal 80% more damage after hitting the back of the field, otherwise damage is reduced by 20%." },
+        { id: 'Rubber Headband', img: 'Rubber_Headband.png', desc: "Balls start off at 70% speed but increase by 20% each bounce (max 200%)." },
+        { id: 'Wagon Wheel', img: 'Wagon_Wheel.png', unlock: 'Clear The SMOLDERINGxDEPTHS', desc: "Each time a ball hits a wall, it deals 30% extra damage on the next hit." },
+        { id: 'Bottled Tornado', img: 'Bottled_Tornado.png', desc: "When you catch a special ball, automatically shoot 1-3 new baby balls in random directions." },
+        { id: 'Slingshot', img: 'Slingshot.png', desc: "25% chance to launch a baby ball when you pick up a gem." },
+        { id: 'Magnet', img: 'Magnet.png', desc: "Increase range at which you pick up items and catch balls by 1.0 tiles." },
+        { id: 'Pressure Valve', img: 'Pressure_Valve.png', unlock: 'Clear The BONExYARD', desc: "Enemies explode on death, dealing 20-30 damage to adjacent enemies." },
         // --- Non-evolving passives ---
         { id: 'Archers Effigy', name: 'Archer Effigy', full: "Archer's Effigy", img: 'Archers_Effigy.png', unlock: 'Clear The SNOWYxSHORES', desc: "Every 7-12 rows, spawn a stone archer with 160 health on your side. Stone archers are immune to ball damage and shoot arrows at enemies, dealing 10-20 each." },
         { id: 'Artificial Heart', img: 'Artificial_Heart.png', note: 'Requires a passive that gives you friendly pieces (e.g. Archer\'s Effigy)', desc: "Friendly pieces gain 100% more health." },
         { id: 'Bandage Roll', img: 'Bandage_Roll.png', desc: "Shoot 1-2 baby balls each time you're healed." },
-        { id: 'Bottled Tornado', img: 'Bottled_Tornado.png', desc: "When you catch a special ball, automatically shoot 1-3 new baby balls in random directions." },
         { id: 'Cursed Elixir', img: 'Cursed_Elixir.png', unlock: 'Clear The BONExYARD', note: 'Requires a ball that applies Poison', desc: "When a poisoned enemy dies, 10% chance for them to come back as a zombie with 240 health that moves up the board and fights enemies." },
         { id: 'Dynamite', img: 'Dynamite.png', unlock: 'Clear The SMOLDERINGxDEPTHS', desc: "Every 5-10 rows, spawn an enemy with dynamite attached to them. Destroying them will deal 200-500 damage to nearby enemies." },
         { id: 'Eye of the Beholder', img: 'Eye_of_the_Beholder.png', desc: "10% chance to dodge incoming attacks." },
@@ -828,22 +850,17 @@
         { id: 'Healers Effigy', name: 'Healer Effigy', full: "Healer's Effigy", img: 'Healers_Effigy.png', unlock: 'Clear The SNOWYxSHORES', desc: "Every 7-12 rows, spawn a stone healer with 100 health on your side, which heals you 10 health per minute while it's on the field." },
         { id: 'Kiss of Death', img: 'Kiss_of_Death.png', note: 'Requires a ball that applies Charm', desc: "Charmed enemies have a 10% chance of dying after recovering." },
         { id: 'Magic Staff', img: 'Magic_Staff.png', desc: "Increase area-of-effect damage (such as earthquake, laser, and lightning) by 20%." },
-        { id: 'Magnet', img: 'Magnet.png', desc: "Increase range at which you pick up items and catch balls by 1.0 tiles." },
         { id: 'Midnight Oil', img: 'Midnight_Oil.png', note: 'Requires a ball that applies Burn', desc: "Balls that hit flaming enemies light on fire and deal 10-20 bonus fire damage on the next hit." },
-        { id: 'Pressure Valve', img: 'Pressure_Valve.png', unlock: 'Clear The BONExYARD', desc: "Enemies explode on death, dealing 20-30 damage to adjacent enemies." },
         { id: 'Protective Charm', img: 'Protective_Charm.png', unlock: 'Clear The FUNGALxFOREST', desc: "Gain a shield that blocks the next damage you would receive. Recharges after 60 seconds." },
-        { id: 'Rubber Headband', img: 'Rubber_Headband.png', desc: "Balls start off at 70% speed but increase by 20% each bounce (max 200%)." },
         { id: 'Shortbow', img: 'Shortbow.png', desc: "Increase fire rate by 15%." },
         { id: 'Silver Blindfold', img: 'Silver_Blindfold.png', unlock: 'Clear The LIMINALxDESERT', desc: "Increase crit chance to 20% when hitting blinded enemies." },
-        { id: 'Slingshot', img: 'Slingshot.png', desc: "25% chance to launch a baby ball when you pick up a gem." },
         { id: 'Stone Effigy', img: 'Stone_Effigy.png', desc: "Every 7-12 rows, spawn a stone soldier with 200 health on your side. Stone soldiers are immune to ball damage and move up the field, blocking and attacking enemies." },
         { id: 'Traitors Cowl', name: 'Cowl', full: "Traitor's Cowl", img: 'Traitors_Cowl.png', unlock: 'Clear The HEAVENLYxGATES', note: 'Requires a passive that gives you stone allies', desc: "Stone allies can now be damaged by your balls, but you heal 2 health when a ball hits one." },
-        { id: 'Upturned Hatchet', img: 'Upturned_Hatchet.png', desc: "Balls deal 80% more damage after hitting the back of the field, otherwise damage is reduced by 20%." },
         { id: 'Voodoo Doll', img: 'Voodoo_Doll.png', unlock: 'Clear The BONExYARD', note: 'Requires a ball that applies Curse', desc: "Curse has a 10% chance of killing enemies." },
-        { id: 'Wagon Wheel', img: 'Wagon_Wheel.png', unlock: 'Clear The SMOLDERINGxDEPTHS', desc: "Each time a ball hits a wall, it deals 30% extra damage on the next hit." }
     ];
 
     const evoPassives = [
+        { id: 'Ardent Tire', img: 'Ardent_Tire.png', desc: "Each bounce increases ball speed by 10% and damage by 5%.", req: [['Rubber Headband', 'Wagon Wheel']] },
         { id: 'Argent Stopwatch', img: 'Argent_Stopwatch.png', desc: "Balls deal 200% damage, but damage decays by 20% each time they bounce (minimum 100%).", req: [['Hourglass', 'Silver Bullet']] },
         { id: 'Arrow of Fate', img: 'Arrow_of_Fate.png', desc: "Projectiles no longer hurt you. Shoot 1-2 baby balls when hit by a projectile.", req: [['Lovers Quiver', 'Hand Mirror']] },
         { id: 'Cornucopia', img: 'Cornucopia.png', desc: "Each time baby balls are created, spawn 0-1 additional baby balls.", req: [['Baby Rattle', 'War Horn']] },
@@ -852,10 +869,13 @@
         { id: 'Full Metal Rapier', img: 'Full_Metal_Rapier.png', desc: "Balls deal 1% more damage for each baby ball and enemy on the field.", req: [['Iron Onesie', 'Sword Breaker']] },
         { id: 'Gracious Impaler', img: 'Gracious_Impaler.png', desc: "Critical hits have a 5% chance to instantly kill enemies.", req: [['Reachers Spear', 'Deadeyes Amulet']] },
         { id: 'Grotesque Artillery', img: 'Grotesque_Artillery.png', desc: "Floats around your character and shoots a random level 1 unevolved special ball at enemies every 8.0 seconds.", req: [['Turret', 'Hand Fan']] },
+        { id: 'Inglorious Hammer', img: 'Inglorious_Hammer.png', desc: "When balls hit a wall or the back of the field, they hit a random enemy with 50% bonus damage.", req: [['Platinum Dumbbell', 'Upturned Hatchet']] },
         { id: 'Odiferous Shell', img: 'Odiferous_Shell.png', desc: "When you touch enemies, they have a 50% chance of instantly dying.", req: [['Wretched Onion', 'Breastplate']] },
         { id: 'Phantom Regalia', img: 'Phantom_Regalia.png', desc: "Balls go through enemies until they hit the back wall. Balls deal 50% more damage when going through enemies.", req: [['Ghostly Corset', 'Ethereal Cloak']] },
+        { id: 'Remote Detonator', img: 'Remote_Detonator.png', desc: "Enemies spawn a level 1 bomb ball upon dying.", req: [['Magnet', 'Pressure Valve']] },
         { id: 'Soul Reaver', img: 'Soul_Reaver.png', desc: "Each kill heals you by 1 and you can heal past your max health at 30% efficiency.", req: [['Vampiric Sword', 'Everflowing Goblet']] },
         { id: 'Tormenters Mask', name: 'Torment Mask', full: "Tormenter's Mask", img: 'Tormenters_Mask.png', desc: "Enemies have a 10% chance of dying immediately the first time they detect you.", req: [['Spiked Collar', 'Crown of Thorns']] },
+        { id: 'Windweaver', img: 'Windweaver.png', desc: "Shoot a level 1 wind ball every time you pick up a gem.", req: [['Bottled Tornado', 'Slingshot']] },
         { id: 'Wings', name: 'Wings', full: 'Wings of the Anointed', img: 'Wings_of_the_Anointed.png', desc: "Balls move 40% faster and you move 20% faster. You no longer are affected by environmental hazards on the ground.", req: [['Radiant Feather', 'Fleet Feet']] }
     ];
 
@@ -880,6 +900,8 @@
         { name: 'The Radical', img: 'The_Radical.png', ball: 'Wind', unlock: 'Campground — blueprint in The HEAVENLYxGATES', ability: "Plays the game and chooses upgrades automatically." },
         { name: 'The Falconer', img: 'The_Falconer.png', ball: 'Lightning', unlock: 'Falconry Hut — blueprint in The HEAVENLYxGATES', ability: "Balls are shot from two falcons flying on the sides of the screen." },
         { name: 'The Carouser', img: 'The_Carouser.png', ball: 'Charm', unlock: 'Party House — blueprint in The VASTxVOID', ability: "Balls can briefly orbit around the player when on a return trajectory." },
+        { name: 'The Ballbearer', img: 'The_Ballbearer.png', ball: 'Stone', unlock: 'Ball House — blueprint in The VASTxVOID', ability: "Has twice as many ball slots, but no passive slots." },
+        { name: 'The Hoary Hoarder', img: 'The_Hoary_Hoarder.png', ball: null, unlock: 'Unstable Tower — blueprint in The HEAVENLYxGATES', ability: "Has only 2 ball slots, but any remaining equipment slots become passive slots." },
         { name: 'The False Messiah', img: 'The_False_Messiah.png', ball: 'Bleed', unlock: 'Twitch Extension (PC exclusive)', ability: "If streaming on Twitch, the audience can vote on certain choices and random events." }
     ];
 
@@ -1260,13 +1282,16 @@
                 }
             },
             
-            toggleSlotW() {
-                this.maxSlotsW = this.maxSlotsW === 4 ? 5 : 4;
-                this.compactInventory();
-                this.saveState();
-            },
-            toggleSlotP() {
-                this.maxSlotsP = this.maxSlotsP === 4 ? 5 : 4;
+            // Free slot count (1-10 balls, 0-8 passives) so special characters like
+            // The Ballbearer (2x ball slots, no passives) or The Hoary Hoarder
+            // (2 balls, extra passives) can be represented
+            bumpSlots(type, delta) {
+                this.pushHistory();
+                if (type === 'ball') {
+                    this.maxSlotsW = Math.min(10, Math.max(1, this.maxSlotsW + delta));
+                } else {
+                    this.maxSlotsP = Math.min(8, Math.max(0, this.maxSlotsP + delta));
+                }
                 this.compactInventory();
                 this.saveState();
             },
@@ -1311,16 +1336,16 @@
             compactInventory() {
                 if(this.myWeapons.length !== this.maxSlotsW) {
                     const activeW = this.myWeapons.filter(w => w);
-                    this.myWeapons = [...activeW, ...Array(5).fill(null)].slice(0, this.maxSlotsW);
+                    this.myWeapons = [...activeW, ...Array(this.maxSlotsW).fill(null)].slice(0, this.maxSlotsW);
                 } else {
                      const activeW = this.myWeapons.filter(w => w);
                      for(let i=0; i<this.maxSlotsW; i++) this.myWeapons[i] = activeW[i] || null;
                 }
-                
-                const currentSize = this.myPassives.length;
-                if (currentSize < this.maxSlotsP) {
+
+                while (this.myPassives.length < this.maxSlotsP) {
                      this.myPassives.push({data:null, locked:false});
-                } else if (currentSize > this.maxSlotsP) {
+                }
+                if (this.myPassives.length > this.maxSlotsP) {
                      this.myPassives = this.myPassives.slice(0, this.maxSlotsP);
                 }
 

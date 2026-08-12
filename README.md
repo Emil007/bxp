@@ -7,7 +7,8 @@ Full Disclosure: shit is completly vibe-coded, i'm ashamed, surpised and happy a
 ### 🚀 **Use the Tool:** [https://emil007.github.io/bxp/](https://emil007.github.io/bxp/)
 
 ## Features
-* **Complete Database:** Every ball and every passive in the game, synced with the wiki through the **Shadow Update** — including the Time ball, all 10 new ball evolutions, and the new passives (Sword Breaker, Arrow of Fate, Argent Stopwatch, Full Metal Rapier).
+* **Complete Database:** Every ball and every passive in the game, synced with the wiki through the **Naturalist Update** — including the Flesh & Time balls, all the newest evolutions (Armageddon, Drill, Elemental, Flesh Mound, Lightning Bug, Mosquito Kingdom, Offspring, Petrify, Tumor, Zombie and more) and passives (Platinum Dumbbell, Ardent Tire, Inglorious Hammer, Remote Detonator, Windweaver…).
+* **Flexible Slots:** Ball slots go up to 10 and passive slots down to 0 — so The Ballbearer and The Hoary Hoarder runs can be tracked too.
 * **Smart Evolution Tracker:** Automatically calculates available evolutions based on your inventory, including multi-step chains (it picks the recipe variant closest to completion).
 * **Conflict Warnings:** If two targeted evolutions compete for the same ingredient, the helper tells you which item is double-booked.
 * **Inventory Management:** Drag & drop interface to replicate your current in-game run, with undo *and* redo.
